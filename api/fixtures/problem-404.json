@@ -1,0 +1,7 @@
+{
+  "type": "https://fleet-pulse.example/problems/device-not-found",
+  "title": "Device not found",
+  "status": 404,
+  "detail": "No device with id dev-999.",
+  "instance": "/v1/devices/dev-999"
+}

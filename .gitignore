@@ -1,0 +1,30 @@
+# SwiftPM / Xcode build output
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcresult
+*.xcarchive
+
+# Per-user Xcode state
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Tooling built locally by scripts/regenerate-project.sh
+.tools/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets and local config: none are needed, but never commit them
+.env
+.env.*
+*.p12
+*.mobileprovision
+local.properties
+Secrets.xcconfig

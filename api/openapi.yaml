@@ -1,0 +1,249 @@
+openapi: 3.1.0
+info:
+  title: Fleet Pulse API
+  version: 1.0.0
+  summary: Read API for a fleet of simulated cold-chain sensors, with an AI-written insight per device.
+  description: |
+    The shared contract for every Fleet Pulse client (Android, iOS, React Native, Flutter, Kotlin Multiplatform)
+    and for the backend and cloud repositories. All data comes from a built-in, deterministic device simulator.
+    No real device, vendor or customer data is involved.
+
+    Status rules (defaults; the server may make them configurable):
+    - `OFFLINE`: no reading for more than 5 minutes.
+    - `WARN`: temperature outside 2.0 to 8.0 degrees C, or battery below 20 percent, or RSSI below -85 dBm.
+    - `OK`: everything else.
+servers:
+  - url: http://localhost:8080
+    description: "Local backend. From the Android emulator use http://10.0.2.2:8080."
+tags:
+  - name: devices
+    description: Devices and their readings. Public, read-only demo data.
+  - name: insight
+    description: AI-written or rule-based assessment of a device.
+  - name: ingest
+    description: Writing readings. Disabled unless the server has an ingest token.
+  - name: ops
+    description: Health and operations.
+paths:
+  /v1/devices:
+    get:
+      tags: [devices]
+      operationId: listDevices
+      security: []
+      summary: List all devices with their latest reading
+      responses:
+        "200":
+          description: Devices, ordered by id.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DeviceList" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/devices/{deviceId}:
+    get:
+      tags: [devices]
+      operationId: getDevice
+      security: []
+      summary: One device
+      parameters:
+        - { $ref: "#/components/parameters/DeviceId" }
+      responses:
+        "200":
+          description: The device.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Device" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/devices/{deviceId}/readings:
+    get:
+      tags: [devices]
+      operationId: listReadings
+      security: []
+      summary: Recent readings, oldest first
+      parameters:
+        - { $ref: "#/components/parameters/DeviceId" }
+        - name: minutes
+          in: query
+          description: Window length ending now.
+          schema: { type: integer, minimum: 1, maximum: 1440, default: 60 }
+        - name: limit
+          in: query
+          description: Maximum readings returned (the newest ones are kept).
+          schema: { type: integer, minimum: 1, maximum: 1440, default: 60 }
+      responses:
+        "200":
+          description: Readings in the window.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReadingList" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+    post:
+      tags: [ingest]
+      operationId: ingestReading
+      summary: Submit a reading (disabled unless the server has an ingest token configured)
+      security:
+        - ingestToken: []
+      parameters:
+        - { $ref: "#/components/parameters/DeviceId" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Reading" }
+      responses:
+        "201":
+          description: Stored.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reading" }
+        "400": { $ref: "#/components/responses/Problem" }
+        "401": { $ref: "#/components/responses/Problem" }
+        "403": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /v1/devices/{deviceId}/insight:
+    get:
+      tags: [insight]
+      operationId: getInsight
+      security: []
+      summary: A short, structured assessment of the device's last hour
+      description: |
+        `source` is `claude` when a model produced the text and `rules` when the deterministic fallback did
+        (no API key, a timeout, or an invalid model answer). Clients must show the source.
+      parameters:
+        - { $ref: "#/components/parameters/DeviceId" }
+      responses:
+        "200":
+          description: The insight.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Insight" }
+        "404": { $ref: "#/components/responses/Problem" }
+        default: { $ref: "#/components/responses/Problem" }
+  /health:
+    get:
+      tags: [ops]
+      operationId: health
+      security: []
+      summary: Liveness and readiness
+      responses:
+        "200":
+          description: Service is up.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [UP] }
+                  version: { type: string }
+components:
+  securitySchemes:
+    ingestToken:
+      type: apiKey
+      in: header
+      name: X-Ingest-Token
+  parameters:
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      schema: { type: string, pattern: "^dev-[0-9]{3}$", examples: ["dev-001"] }
+  responses:
+    Problem:
+      description: Error, as RFC 9457 problem details.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+  schemas:
+    Status:
+      type: string
+      enum: [OK, WARN, OFFLINE]
+    Reading:
+      type: object
+      required: [at, temperatureC, humidityPct, batteryPct, rssiDbm]
+      properties:
+        at: { type: string, format: date-time }
+        temperatureC: { type: number, minimum: -40, maximum: 85 }
+        humidityPct: { type: number, minimum: 0, maximum: 100 }
+        batteryPct: { type: integer, minimum: 0, maximum: 100 }
+        rssiDbm: { type: integer, minimum: -120, maximum: 0 }
+    Device:
+      type: object
+      required: [id, name, location, status, batteryPct, rssiDbm, lastSeenAt, latest]
+      properties:
+        id: { type: string, pattern: "^dev-[0-9]{3}$" }
+        name: { type: string }
+        location: { type: string }
+        status: { $ref: "#/components/schemas/Status" }
+        batteryPct: { type: integer, minimum: 0, maximum: 100 }
+        rssiDbm: { type: integer, minimum: -120, maximum: 0 }
+        lastSeenAt: { type: string, format: date-time }
+        latest:
+          description: The newest reading, or null if the device has never reported.
+          oneOf:
+            - { $ref: "#/components/schemas/Reading" }
+            - { type: "null" }
+    DeviceList:
+      type: object
+      required: [generatedAt, items]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Device" }
+    ReadingList:
+      type: object
+      required: [deviceId, from, to, items]
+      properties:
+        deviceId: { type: string }
+        from: { type: string, format: date-time }
+        to: { type: string, format: date-time }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Reading" }
+    Anomaly:
+      type: object
+      required: [kind, detail]
+      properties:
+        kind:
+          type: string
+          enum: [temperature_excursion, humidity, low_battery, weak_signal, offline]
+        detail: { type: string }
+        at:
+          description: When it started, if known.
+          oneOf:
+            - { type: string, format: date-time }
+            - { type: "null" }
+    Insight:
+      type: object
+      required: [deviceId, generatedAt, source, summary, severity, anomalies, recommendedActions]
+      properties:
+        deviceId: { type: string }
+        generatedAt: { type: string, format: date-time }
+        source: { type: string, enum: [claude, rules] }
+        model:
+          description: Model id when source is claude, otherwise null.
+          oneOf:
+            - { type: string }
+            - { type: "null" }
+        severity: { type: string, enum: [info, warning, critical] }
+        summary: { type: string, maxLength: 400 }
+        anomalies:
+          type: array
+          items: { $ref: "#/components/schemas/Anomaly" }
+        recommendedActions:
+          type: array
+          maxItems: 5
+          items: { type: string }
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }

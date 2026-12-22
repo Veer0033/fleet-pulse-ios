@@ -1,0 +1,19 @@
+{
+  "deviceId": "dev-002",
+  "generatedAt": "2026-12-22T10:00:00Z",
+  "source": "rules",
+  "model": null,
+  "severity": "warning",
+  "summary": "Temperature has climbed from 5.1 to 8.9 C over the last hour and left the 2 to 8 C range about 10 minutes ago.",
+  "anomalies": [
+    {
+      "kind": "temperature_excursion",
+      "detail": "Above 8.0 C since the last 10 minutes, still rising.",
+      "at": "2026-12-22T09:50:00Z"
+    }
+  ],
+  "recommendedActions": [
+    "Check that the door is closed and the compressor is running.",
+    "Move temperature-sensitive stock if it is still above 8 C in 15 minutes."
+  ]
+}
