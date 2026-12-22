@@ -217,6 +217,18 @@ struct TemperatureSeriesTests {
         #expect(TemperatureSeries(readings: []).summary(formatters: formatters) == "No temperature readings in the last hour.")
     }
 
+    @Test func axisTicksAreQuarterHoursOnTheClock() throws {
+        let ticks = try fixtureSeries().axisTicks  // 09:05 to 10:00 UTC
+        #expect(ticks == ["2026-12-22T09:15:00Z", "2026-12-22T09:30:00Z", "2026-12-22T09:45:00Z", "2026-12-22T10:00:00Z"].map(utc))
+    }
+
+    @Test func axisTicksFallBackToTheEndsForAShortSpan() {
+        let a = Reading(at: utc("2026-12-22T09:01:00Z"), temperatureC: 5, humidityPct: 50, batteryPct: 80, rssiDbm: -60)
+        let b = Reading(at: utc("2026-12-22T09:06:00Z"), temperatureC: 5, humidityPct: 50, batteryPct: 80, rssiDbm: -60)
+        #expect(TemperatureSeries(readings: [a, b]).axisTicks == [a.at, b.at])
+        #expect(TemperatureSeries(readings: []).axisTicks.isEmpty)
+    }
+
     @Test func readingsAreKeptOldestFirst() {
         let late = Reading(at: utc("2026-12-22T10:00:00Z"), temperatureC: 5, humidityPct: 50, batteryPct: 80, rssiDbm: -60)
         let early = Reading(at: utc("2026-12-22T09:00:00Z"), temperatureC: 4, humidityPct: 50, batteryPct: 80, rssiDbm: -60)
@@ -233,6 +245,8 @@ struct BaseURLTests {
         ("https://fleet.example.com", "https://fleet.example.com"),
         ("https://fleet.example.com/api/", "https://fleet.example.com/api"),
         ("https://192.0.2.10:8443", "https://192.0.2.10:8443"),
+        ("http://127.0.0.1:8099", "http://127.0.0.1:8099"),
+        ("http://[::1]:8099", "http://[::1]:8099"),
     ])
     func accepts(input: String, normalised: String) {
         #expect(BaseURL.validate(input) == .success(URL(string: normalised)!))
@@ -289,7 +303,7 @@ struct FakeRepositoryTests {
         let fake = FakeFleetRepository()
         let all = try await fake.readings(deviceID: "dev-002", lastMinutes: 60)
         let recent = try await fake.readings(deviceID: "dev-002", lastMinutes: 15)
-        #expect(all.count == 13)
+        #expect(all.count == 12)
         #expect(recent.count == 4)
     }
 

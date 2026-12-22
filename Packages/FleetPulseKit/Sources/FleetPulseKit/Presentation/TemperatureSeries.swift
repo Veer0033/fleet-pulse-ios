@@ -24,6 +24,17 @@ public struct TemperatureSeries: Sendable, Equatable {
         return first...last
     }
 
+    /// X axis tick times: every quarter hour on the clock (`:00`, `:15`, `:30`, `:45`) inside the span, so
+    /// the labels read as round times. Falls back to the two end points for a span shorter than that.
+    /// Quarter hours are the same instants in every time zone, including the +05:30 and +05:45 ones.
+    public var axisTicks: [Date] {
+        guard let span = timeSpan else { return [] }
+        let step = 15.0 * 60
+        let first = (span.lowerBound.timeIntervalSince1970 / step).rounded(.up) * step
+        let ticks = stride(from: first, through: span.upperBound.timeIntervalSince1970, by: step).map(Date.init(timeIntervalSince1970:))
+        return ticks.isEmpty ? [span.lowerBound, span.upperBound] : ticks
+    }
+
     /// Y axis bounds: the safe band plus the data, with one degree of padding, so the band is always
     /// visible even when the readings are far from it.
     public var yDomain: ClosedRange<Double> {

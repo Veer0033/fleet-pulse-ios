@@ -4,9 +4,10 @@ import Foundation
 public enum BaseURL {
     public static let defaultString = "http://localhost:8080"
 
-    /// Hosts the app may reach over plain http. Keep in step with `NSExceptionDomains` in the app's
-    /// Info.plist (see `docs/adr/0003-app-transport-security.md`): anything else needs https.
-    public static let cleartextHosts: Set<String> = ["localhost"]
+    /// Hosts the app accepts for plain http: the loopback interface under its three spellings. Anything
+    /// else must be https. iOS itself would allow more (see `docs/adr/0003-app-transport-security.md`),
+    /// so this list, not ATS, is what keeps cleartext traffic to the local machine.
+    public static let cleartextHosts: Set<String> = ["localhost", "127.0.0.1", "[::1]"]
 
     public enum ValidationError: Error, Equatable, Sendable {
         case empty
@@ -26,7 +27,7 @@ public enum BaseURL {
             case .hasCredentials: "Do not put a user name or password in the address."
             case .hasQueryOrFragment: "Leave out everything after the path (no ? or #)."
             case .cleartextNotAllowed(let host):
-                "iOS blocks plain http to \(host) in this app. Use https, or localhost for local development."
+                "Plain http is only accepted for localhost. Use https for \(host)."
             }
         }
     }

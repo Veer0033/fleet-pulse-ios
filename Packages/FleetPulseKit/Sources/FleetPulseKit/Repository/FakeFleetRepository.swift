@@ -33,7 +33,7 @@ public struct FakeFleetData: Sendable {
         }
 
         let cooler = series([4.0, 4.2, 4.1, 3.9, 4.0, 4.3, 4.2, 4.0, 3.9, 4.1, 4.2, 4.0, 4.1], humidity: 52, battery: 91, rssi: -58)
-        let fridge = series([5.1, 5.0, 5.2, 5.4, 5.9, 6.4, 7.0, 7.5, 8.0, 8.4, 8.7, 8.8, 8.9], humidity: 47.5, battery: 74, rssi: -63)
+        let fridge = series([5.1, 5.0, 5.2, 5.4, 5.9, 6.4, 7.0, 7.5, 8.0, 8.4, 8.7, 8.9], humidity: 47.5, battery: 74, rssi: -63)
         let display = series([5.0, 5.1, 5.3, 5.2, 5.0, 5.1, 5.2, 5.4, 5.3, 5.2, 5.1, 5.2, 5.2], humidity: 55, battery: 14, rssi: -71)
         // The dock sensor went silent 38 minutes ago, so its series stops there.
         let dock = series([5.8, 5.9, 6.1, 6.0, 6.0], humidity: 61, battery: 63, rssi: -92).enumerated().map { index, value in

@@ -1,0 +1,109 @@
+# Source of truth for FleetPulse.xcodeproj. Regenerate with scripts/regenerate-project.sh
+# (XcodeGen, built from source at a pinned tag). Do not edit the .xcodeproj by hand.
+name: FleetPulse
+
+options:
+  bundleIdPrefix: io.github.veer0033
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"                      # Swift 6 language mode, strict concurrency "complete"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor  # app target: UI code is main-actor unless marked otherwise
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic                # no team: simulator builds need none; set one to run on a device
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+
+packages:
+  FleetPulseKit:
+    path: Packages/FleetPulseKit
+
+targets:
+  FleetPulse:
+    type: application
+    platform: iOS
+    sources:
+      - App
+    dependencies:
+      - package: FleetPulseKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Fleet Pulse
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        ITSAppUsesNonExemptEncryption: false
+        # Cleartext http only for localhost (the mock server and a backend on the same Mac). Everything
+        # else must be https. See docs/adr/0003-app-transport-security.md.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            localhost:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.veer0033.fleetpulse
+        TARGETED_DEVICE_FAMILY: "1"           # iPhone only: iPad layouts were not exercised
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+
+  FleetPulseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - AppTests
+    dependencies:
+      - target: FleetPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.veer0033.fleetpulse.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  FleetPulseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - AppUITests
+    dependencies:
+      - target: FleetPulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.veer0033.fleetpulse.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated   # XCTestCase's initialisers are nonisolated
+
+schemes:
+  FleetPulse:
+    build:
+      targets:
+        FleetPulse: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - FleetPulseTests
+        - FleetPulseUITests
+        - package: FleetPulseKit/FleetPulseKitTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

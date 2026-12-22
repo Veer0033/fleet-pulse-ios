@@ -96,7 +96,7 @@ struct DeviceDetailViewModelTests {
             Issue.record("expected a series, got \(model.chart)")
             return
         }
-        #expect(series.readings.count == 13)
+        #expect(series.readings.count == 12)
         #expect(model.insight.value?.source == .claude)
         #expect(model.insight.value?.severity == .warning)
     }
