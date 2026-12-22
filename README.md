@@ -74,7 +74,7 @@ Machine: Apple M5 Pro, 24 GB, macOS 26.6.2, Xcode 27.3 (27C47), Swift 6.4.4, iPh
 | Compiler warnings | none from the project (one `appintentsmetadataprocessor` note about AppIntents.framework) | same build |
 | App size, Release, simulator, arm64, unsigned | 1.7 MB bundle, 1.5 MB executable | `xcodebuild build -configuration Release`, `du -sk` on the `.app` |
 | Project regeneration from a fresh clone | 54 s including cloning and building XcodeGen; no diff against the committed project | `scripts/regenerate-project.sh`, then `git diff --exit-code` |
-| Source size | 2,364 lines of Swift (app 1,063, package 1,301); tests 1,294 lines | `find App Packages/FleetPulseKit/Sources -name '*.swift' \| xargs cat \| wc -l` |
+| Source size | 2,370 lines of Swift (app 1,068, package 1,302); tests 1,341 lines | `find App Packages/FleetPulseKit/Sources -name '*.swift' \| xargs cat \| wc -l` |
 
 The tests, in short:
 - Package (88): decoding of every vendored fixture, date variants, problem+json, URL building and validation, error mapping, repository normalisation, the `Resource` state rules, both view models (including "chart is drawn while the insight is still pending" with a gated fake, and the auto-refresh loop driven by a scripted sleeper), formatters (two locales, three time zones), status and badge mapping, the temperature series maths, base URL validation, the fake repository.
