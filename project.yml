@@ -50,7 +50,8 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
         # Cleartext http only for localhost (the mock server and a backend on the same Mac). Everything
-        # else must be https. See docs/adr/0003-app-transport-security.md.
+        # else must be https. iOS 26.5 did not need this entry to reach localhost (measured, see
+        # docs/findings.md); it is kept so the policy is explicit and narrow in the plist.
         NSAppTransportSecurity:
           NSExceptionDomains:
             localhost:

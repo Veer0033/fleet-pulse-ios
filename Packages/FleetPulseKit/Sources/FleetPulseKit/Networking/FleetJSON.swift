@@ -32,24 +32,16 @@ public enum FleetJSON {
 
     /// Parses `2026-12-22T10:00:00Z`, `...00.123Z` and `...00+05:30`. Returns `nil` for anything else,
     /// including a date-time without an offset.
+    ///
+    /// One `Date.ISO8601FormatStyle` is enough: on iOS 26 and macOS 26 it accepts fractional seconds and
+    /// numeric offsets by itself, unlike `ISO8601DateFormatter` (see docs/findings.md). If a future OS
+    /// narrows that, `DecodingTests.acceptsIso8601Variants` fails.
     public static func parseDate(_ text: String) -> Date? {
-        for style in parseStyles {
-            if let date = try? Date(text, strategy: style) { return date }
-        }
-        return nil
+        try? Date(text, strategy: Date.ISO8601FormatStyle())
     }
 
     /// Writes the contract's canonical form: UTC, no fractional seconds.
     public static func formatDate(_ date: Date) -> String {
         date.formatted(Date.ISO8601FormatStyle(timeZone: .gmt))
     }
-
-    // `Date.ISO8601FormatStyle()` already accepts fractional seconds and offsets on current OS
-    // versions. The explicit fallbacks keep this working if that leniency ever changes.
-    private static let parseStyles: [Date.ISO8601FormatStyle] = [
-        Date.ISO8601FormatStyle(),
-        Date.ISO8601FormatStyle(includingFractionalSeconds: true),
-        Date.ISO8601FormatStyle(timeZoneSeparator: .colon),
-        Date.ISO8601FormatStyle(timeZoneSeparator: .colon, includingFractionalSeconds: true),
-    ]
 }

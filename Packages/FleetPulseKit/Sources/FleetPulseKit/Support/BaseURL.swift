@@ -5,8 +5,8 @@ public enum BaseURL {
     public static let defaultString = "http://localhost:8080"
 
     /// Hosts the app accepts for plain http: the loopback interface under its three spellings. Anything
-    /// else must be https. iOS itself would allow more (see `docs/adr/0003-app-transport-security.md`),
-    /// so this list, not ATS, is what keeps cleartext traffic to the local machine.
+    /// else must be https. iOS itself allows more (measured: docs/findings.md, "ATS"), so this list,
+    /// not ATS, is what keeps cleartext traffic to the local machine.
     public static let cleartextHosts: Set<String> = ["localhost", "127.0.0.1", "[::1]"]
 
     public enum ValidationError: Error, Equatable, Sendable {
