@@ -21,7 +21,7 @@ concurrency:
 
 env:
   XCODE_VERSION: "27.3"
-  SIMULATOR: "iPhone 17 Pro"
+  SIMULATOR_NAME: "iPhone 17 Pro"
 
 jobs:
   test:
@@ -42,22 +42,13 @@ jobs:
           xcodebuild -version
           swift --version
 
-      - name: Package tests (macOS host, no simulator)
-        run: swift test --package-path Packages/FleetPulseKit
-
       - name: Generated project is in sync with project.yml
         run: |
           scripts/regenerate-project.sh
           git diff --exit-code -- FleetPulse.xcodeproj App/Info.plist
 
-      - name: App, UI and package tests (iOS Simulator)
-        run: |
-          xcodebuild test \
-            -project FleetPulse.xcodeproj \
-            -scheme FleetPulse \
-            -destination "platform=iOS Simulator,name=${SIMULATOR}" \
-            -derivedDataPath build \
-            -resultBundlePath build/test.xcresult
+      - name: Tests (package on the Mac host, then app, UI and package on the simulator)
+        run: scripts/test.sh
 
       - name: Upload test results
         if: failure()
