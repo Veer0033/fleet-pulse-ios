@@ -12,6 +12,12 @@ struct TemperatureChartView: View {
         VStack(alignment: .leading, spacing: 8) {
             chart
                 .frame(height: 220)
+                // Swift Charts exposes one VoiceOver element per mark, labelled with bin ranges such as
+                // "9:22 PM to 9:27 PM", including the shaded band (see docs/findings.md). Collapse them
+                // into one element that reads the summary; the descriptor adds the audio graph.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Temperature chart, last 60 minutes")
+                .accessibilityValue(series.summary(formatters: formatters))
                 .accessibilityChartDescriptor(TemperatureChartDescriptor(series: series, formatters: formatters))
                 .accessibilityIdentifier("temperature-chart")
             caption

@@ -67,9 +67,13 @@ private struct CurrentValuesCard: View {
     let device: Device
     let formatters: Formatters
 
+    /// Scales with Dynamic Type, so at accessibility sizes the tiles drop to one column instead of
+    /// hyphenating "Temperature".
+    @ScaledMetric(relativeTo: .body) private var tileMinimumWidth = 140
+
     var body: some View {
         Card(title: "Current values", systemImage: "gauge.with.dots.needle.33percent") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 12, alignment: .topLeading)], alignment: .leading, spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: tileMinimumWidth), spacing: 12, alignment: .topLeading)], alignment: .leading, spacing: 12) {
                 tile("Temperature", device.latest.map { formatters.temperature($0.temperatureC) } ?? "No reading",
                      spoken: device.latest.map { formatters.temperatureSpoken($0.temperatureC) } ?? "No reading", id: "temperature")
                 tile("Humidity", device.latest.map { formatters.humidity($0.humidityPct) } ?? "No reading", id: "humidity")
