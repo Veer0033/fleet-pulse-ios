@@ -61,6 +61,13 @@ struct AppEnvironmentTests {
         #expect(try await repository.devices().count == 4)
     }
 
+    @Test func refreshFailsScenarioSucceedsThenFailsThenRecovers() async throws {
+        let repository = AppEnvironment.fake(for: .refreshFails)
+        #expect(try await repository.devices().count == 4)
+        await #expect(throws: FleetError.transport(.timedOut)) { try await repository.devices() }
+        #expect(try await repository.devices().count == 4)
+    }
+
     @Test func emptyScenarioHasNoDevices() async throws {
         #expect(try await AppEnvironment.fake(for: .empty).devices().isEmpty)
     }

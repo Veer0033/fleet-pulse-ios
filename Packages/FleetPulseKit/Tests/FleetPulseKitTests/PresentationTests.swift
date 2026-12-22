@@ -289,6 +289,13 @@ struct FakeRepositoryTests {
         #expect(await fake.callCount(.devices) == 3)
     }
 
+    @Test func nilEntriesLetACallSucceedInTheMiddleOfTheScript() async throws {
+        let fake = FakeFleetRepository(failures: [.devices: [nil, .unexpectedStatus(503)]])
+        #expect(try await fake.devices().count == 4)
+        await #expect(throws: FleetError.unexpectedStatus(503)) { try await fake.devices() }
+        #expect(try await fake.devices().count == 4)
+    }
+
     @Test func unknownDevicesAreProblemDetails404() async {
         let fake = FakeFleetRepository()
         await #expect {

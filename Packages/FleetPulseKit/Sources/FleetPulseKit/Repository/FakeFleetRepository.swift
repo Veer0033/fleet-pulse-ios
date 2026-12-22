@@ -94,15 +94,16 @@ public actor FakeFleetRepository: FleetRepository {
 
     private var data: FakeFleetData
     private var latency: [FakeCall: Duration]
-    private var failures: [FakeCall: [FleetError]]
+    private var failures: [FakeCall: [FleetError?]]
 
     /// - Parameters:
     ///   - latency: How long each call waits before answering.
-    ///   - failures: Errors to throw, consumed in order, one per call, before the call starts answering.
+    ///   - failures: One entry per call, consumed in order: an error is thrown, `nil` lets that call
+    ///     succeed. Once the list is used up every call succeeds.
     public init(
         data: FakeFleetData = .sample(),
         latency: [FakeCall: Duration] = [:],
-        failures: [FakeCall: [FleetError]] = [:]
+        failures: [FakeCall: [FleetError?]] = [:]
     ) {
         self.data = data
         self.latency = latency
@@ -111,7 +112,7 @@ public actor FakeFleetRepository: FleetRepository {
 
     public func setData(_ data: FakeFleetData) { self.data = data }
     public func setLatency(_ duration: Duration, for call: FakeCall) { latency[call] = duration }
-    public func queueFailures(_ errors: [FleetError], for call: FakeCall) { failures[call, default: []].append(contentsOf: errors) }
+    public func queueFailures(_ errors: [FleetError], for call: FakeCall) { failures[call, default: []].append(contentsOf: errors.map { Optional($0) }) }
     public func callCount(_ call: FakeCall) -> Int { callCounts[call, default: 0] }
 
     public func devices() async throws -> [Device] {
@@ -143,9 +144,9 @@ public actor FakeFleetRepository: FleetRepository {
         callCounts[call, default: 0] += 1
         if let delay = latency[call], delay > .zero { try await Task.sleep(for: delay) }
         if var queue = failures[call], !queue.isEmpty {
-            let error = queue.removeFirst()
+            let outcome = queue.removeFirst()
             failures[call] = queue
-            throw error
+            if let error = outcome { throw error }
         }
     }
 

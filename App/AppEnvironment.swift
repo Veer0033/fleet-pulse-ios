@@ -36,6 +36,8 @@ struct AppEnvironment {
             FakeFleetRepository(data: .sample(), failures: [.devices: [.transport(.cannotConnectToHost)]])
         case .slowInsight:
             FakeFleetRepository(data: .sample(), latency: [.insight: .seconds(3)])
+        case .refreshFails:
+            FakeFleetRepository(data: .sample(), failures: [.devices: [nil, .transport(.timedOut)]])
         }
     }
 }

@@ -16,6 +16,9 @@ struct LaunchConfiguration: Equatable {
         case failFirstLoad
         /// The insight takes three seconds, the chart is immediate.
         case slowInsight
+        /// The first device-list request succeeds, the second fails, later ones succeed: the stale-data
+        /// banner appears over a list that stays on screen.
+        case refreshFails
     }
 
     var scenario: Scenario?

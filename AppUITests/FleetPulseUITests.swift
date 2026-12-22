@@ -110,6 +110,39 @@ final class FleetPulseUITests: XCTestCase {
         XCTAssertFalse(element("insight-loading").exists)
     }
 
+    // MARK: Refresh
+
+    func testAutoRefreshReloadsTheListOnItsOwn() throws {
+        // The second device-list request fails. With a 2 s interval it happens without any gesture, so the
+        // stale banner appearing proves the timer fired a second load, and the list must stay on screen.
+        launch("refreshFails", extra: ["-resetSettings", "-refreshIntervalSeconds", "2"])
+        _ = waitFor("device-row-dev-001")
+        _ = waitFor("stale-banner", timeout: 10)
+        XCTAssertTrue(element("device-row-dev-001").exists, "a failed refresh must not replace the list")
+        XCTAssertFalse(element("error-state").exists)
+    }
+
+    func testPullToRefreshReloadsAndAFailedRefreshKeepsTheList() throws {
+        // A one hour interval rules the timer out: the second request can only come from the gesture.
+        launch("refreshFails", extra: ["-resetSettings", "-refreshIntervalSeconds", "3600"])
+        let list = waitFor("devices-list")
+        _ = waitFor("device-row-dev-001")
+        XCTAssertFalse(element("stale-banner").exists)
+
+        let start = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        let end = list.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8))
+        start.press(forDuration: 0.1, thenDragTo: end)
+
+        _ = waitFor("stale-banner", timeout: 10)
+        XCTAssertTrue(element("device-row-dev-002").exists)
+
+        // The banner's Retry is the third request, which succeeds.
+        app.buttons["Retry"].firstMatch.tap()
+        let gone = NSPredicate(format: "exists == false")
+        expectation(for: gone, evaluatedWith: element("stale-banner"))
+        waitForExpectations(timeout: 10)
+    }
+
     // MARK: Settings persistence
 
     func testBaseURLIsSavedAndSurvivesARelaunch() throws {
