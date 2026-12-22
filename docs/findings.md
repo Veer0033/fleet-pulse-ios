@@ -97,5 +97,18 @@ not listen to it with VoiceOver, and I do not know whether the audio-graph rotor
   Neither affects the client, but a test that compared the two would fail. Reported, not changed (the
   contract is not mine to edit).
 - **Package tests on the Mac host ran without any extra work** and found nothing platform-specific: the same
-  87 tests also pass inside `xcodebuild test` on the simulator. That was uneventful, and a good reason to keep
-  the logic out of the app target.
+  package tests also pass inside `xcodebuild test` on the simulator. That was uneventful, and a good reason to
+  keep the logic out of the app target.
+
+## 7. `-destination 'name=iPhone 17 Pro'` failed with two runtimes installed
+
+```
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, OS:latest, name:iPhone 17 Pro }
+```
+
+Both iOS 26.5 and 27.0 runtimes are installed here. `OS:latest` resolves to 27.0, which has no "iPhone 17 Pro"
+(it has the iPhone 18 line; the iPhone 17 Pro exists only on 26.5), so a by-name destination fails even though the
+device exists and is booted. `scripts/test.sh` therefore looks the device up with `xcrun simctl list devices
+available` and passes `-destination id=<udid>`. Anyone copying a by-name destination into CI will hit this
+whenever the runner image carries a newer runtime than the device list.
