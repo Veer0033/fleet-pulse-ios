@@ -1,10 +1,8 @@
 # Runs the same commands as the README's "Run it" section.
 #
-# NOT VERIFIED: this workflow has never run. In particular I did not check that the `macos-26` runner label
-# exists or that it has the Xcode version below installed. Locally everything was run with Xcode 27.3 on
-# macOS 26.6 and an "iPhone 17 Pro" simulator (iOS 26.5). If the first run fails at "Select Xcode", change
-# XCODE_VERSION to one the step lists as available; the project itself needs Xcode 26 or later (iOS 26 SDK,
-# Swift tools 6.2).
+# Developed locally with Xcode 27.3 on macOS 26.6 and an "iPhone 17 Pro" simulator (iOS 26.5). The first GitHub run found
+# that the hosted macOS 26 runner image has Xcode 26.x installed but not 27.x, so this job selects the newest installed
+# Xcode 26. The project needs Xcode 26 or later (iOS 26 SDK, Swift tools 6.2).
 name: ci
 
 on:
@@ -20,7 +18,6 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  XCODE_VERSION: "27.3"
   SIMULATOR_NAME: "iPhone 17 Pro"
 
 jobs:
@@ -32,15 +29,17 @@ jobs:
 
       - name: Select Xcode
         run: |
-          app="/Applications/Xcode_${XCODE_VERSION}.app"
-          if [ ! -d "$app" ]; then
-            echo "Xcode ${XCODE_VERSION} is not installed on this runner. Installed:"
+          app="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          if [ -z "$app" ]; then
+            echo "No Xcode 26 on this runner. Installed:"
             ls -d /Applications/Xcode*.app
             exit 1
           fi
+          echo "Using $app"
           sudo xcode-select -s "$app/Contents/Developer"
           xcodebuild -version
           swift --version
+          xcrun simctl list devices available | grep -E "iPhone" | head -5
 
       - name: Generated project is in sync with project.yml
         run: |
