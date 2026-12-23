@@ -134,3 +134,7 @@ The owner has not yet read this code line by line.
 - A device that reports `latest: null` shows "No reading", but there is no fixture for it in the contract; the case is covered by a hand-written test only.
 - No ingest, no history beyond the last hour, no notifications, no charts for humidity, battery or signal. The status chip is whatever the server says; the client does not recompute it.
 - Next: snapshot tests for the views, a localisation pass, a real-device run against the real backend over https, and VoiceOver testing with the audio graph.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
