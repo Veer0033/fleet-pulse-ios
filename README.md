@@ -90,7 +90,7 @@ CI: `.github/workflows/ci.yml` exists and has never run. CI has not run yet.
 Prerequisites: macOS 26 or later; Xcode 26 or later with an iOS 26 simulator runtime (built and tested with Xcode 27.3 and iOS 26.5); `git`. To see live data you also need Node (I used 26.3.0) to run the mock server from the Fleet Pulse contract repository (`node tools/mock-server.mjs 8099`, run from that repository). Without it, use `-fakeData sample`. No other installs.
 
 ```sh
-git clone <this repository> fleet-pulse-ios && cd fleet-pulse-ios
+git clone https://github.com/Veer0033/fleet-pulse-ios.git && cd fleet-pulse-ios
 
 # Logic tests on the Mac, no simulator
 swift test --package-path Packages/FleetPulseKit
